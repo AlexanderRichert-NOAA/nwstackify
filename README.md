@@ -47,3 +47,12 @@ For Spack installations, optional commented `spack-url` and `spack-ref` values
 select the checkout; otherwise the upstream Spack repository's `develop` branch
 is used. The temporary checkout is normally removed after success and kept
 after failure.
+
+## Updating Spack and spack-packages
+
+`nwstackify --update [all|spack|packages]` (or `-u`) does not install anything.
+It edits `spack.yaml` in place so that the Spack checkout and/or the builtin
+package repository point at the latest commits of their `develop` branches.
+Without a value, or with `all`, both are updated; `spack` updates only the
+`spack-ref` comment and `packages` updates only the commit for the `builtin`
+repository.

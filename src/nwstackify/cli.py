@@ -27,6 +27,7 @@ from .spack import (
     warn_if_installer_missing,
     warn_if_python_missing,
 )
+from .update import TARGETS, update_manifest
 
 
 def find_install_inputs(
@@ -386,6 +387,17 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         default="auto",
         help="Python package installer (default: prefer uv in the Spack view, otherwise pip)",
     )
+    parser.add_argument(
+        "-u",
+        "--update",
+        nargs="?",
+        const="all",
+        choices=("all", *TARGETS),
+        metavar="{all,spack,packages}",
+        help="instead of installing, update spack.yaml in place to the latest commit of "
+        "the 'develop' branch of Spack, spack-packages, or both (default: all); "
+        "a backup is kept",
+    )
     return parser.parse_args(argv)
 
 
@@ -393,6 +405,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     """Run the command-line application."""
     args = parse_args(argv)
     try:
+        if args.update:
+            update_manifest(find_manifest(), TARGETS if args.update == "all" else (args.update,))
+            return 0
         install_root = (
             resolve_install_root(args.install_root) if args.install_root else None
         )
